@@ -40,11 +40,12 @@ documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Status
 
-Phase 0 (planning) complete. Phase 1 (walking skeleton: Spring Boot 3,
-Java 17, PostgreSQL, Redis, Kafka via Docker Compose, payment APIs) is
-next.
+Phase 1 (walking skeleton) complete: Spring Boot 3 on Java 21,
+PostgreSQL/Redis/Kafka via Docker Compose, Flyway migrations, API-key
+auth, and idempotent `POST /payments` + `GET /payments/{id}`.
+Phase 2 (Kafka processing + transactional outbox) is next.
 
 ## Tech stack (planned)
 
-Java 17 · Spring Boot 3 · PostgreSQL · Kafka · Redis · Flyway ·
+Java 21 · Spring Boot 3 · PostgreSQL · Kafka · Redis · Flyway ·
 Resilience4j · JUnit 5 · Mockito · Testcontainers · Docker Compose

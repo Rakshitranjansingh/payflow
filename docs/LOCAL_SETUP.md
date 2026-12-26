@@ -8,7 +8,7 @@ recover. This guide is the exact path.
 
 | Tool | Version | Check command |
 |---|---|---|
-| JDK | 17 or newer | `java -version` |
+| JDK | 21 (17+ works) | `java -version` |
 | Maven | 3.9+ (or use the included `./mvnw` wrapper) | `mvn -version` |
 | Docker Desktop | any recent version | `docker --version` |
 | Git | any recent version | `git --version` |
@@ -75,7 +75,7 @@ docker compose down -v   # also deletes the data volumes (fresh start)
 |---|---|
 | `port is already allocated` | Something else uses 5432/6379/9092/8080. Stop it, or change the port in `docker-compose.yml`. |
 | App fails to connect to Kafka/Postgres | Infra not up yet — run `docker compose ps` and wait for healthy. |
-| `java: command not found` | JDK not installed or not on PATH. Install JDK 17+ (Temurin recommended). |
+| `java: command not found` | JDK not installed or not on PATH. Install JDK 21 (Temurin recommended). |
 | Docker commands hang | Docker Desktop is not running. Start it first. |
 | Tests fail on first run | Testcontainers needs Docker running too. |
 
