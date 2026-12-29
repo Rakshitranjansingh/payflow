@@ -2,6 +2,7 @@ package com.rakshit.payflow.domain;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 @Entity
 @Table(name = "payments")
@@ -26,7 +27,7 @@ public class Payment {
         this.customerId = customerId; this.subscriptionId = subscriptionId;
         this.amount = amount; this.currency = currency;
         this.status = PaymentStatus.CREATED;
-        this.createdAt = Instant.now(); this.updatedAt = this.createdAt;
+        this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS); this.updatedAt = this.createdAt;
     }
     public UUID getId(){return id;} public String getIdempotencyKey(){return idempotencyKey;}
     public String getPayloadHash(){return payloadHash;} public String getCustomerId(){return customerId;}
