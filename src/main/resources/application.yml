@@ -2,7 +2,7 @@ spring:
   application:
     name: payflow
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/payflow}
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/payflow}
     username: ${DB_USER:payflow}
     password: ${DB_PASSWORD:payflow}
   jpa:

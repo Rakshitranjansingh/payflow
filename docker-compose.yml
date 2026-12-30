@@ -5,7 +5,7 @@ services:
       POSTGRES_DB: payflow
       POSTGRES_USER: payflow
       POSTGRES_PASSWORD: payflow
-    ports: ["5432:5432"]
+    ports: ["5434:5432"]
     volumes: ["payflow-pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U payflow -d payflow"]
