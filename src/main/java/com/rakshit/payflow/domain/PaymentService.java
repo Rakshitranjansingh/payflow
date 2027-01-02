@@ -8,7 +8,10 @@ import java.util.HexFormat; import java.util.List; import java.util.UUID;
 @Service
 public class PaymentService {
     private final PaymentRepository repository;
-    public PaymentService(PaymentRepository repository) { this.repository = repository; }
+    private final OutboxRepository outbox;
+    public PaymentService(PaymentRepository repository, OutboxRepository outbox) {
+        this.repository = repository; this.outbox = outbox;
+    }
     public record CreateCommand(String customerId, String subscriptionId, BigDecimal amount, String currency) {}
     public record CreateResult(Payment payment, boolean replayed) {}
     public static class IdempotencyConflictException extends RuntimeException {
@@ -24,12 +27,23 @@ public class PaymentService {
         Payment payment = new Payment(idempotencyKey, hash, cmd.customerId(), cmd.subscriptionId(),
                 cmd.amount(), cmd.currency().toUpperCase());
         try {
-            return new CreateResult(repository.saveAndFlush(payment), false);
+            Payment saved = repository.saveAndFlush(payment);
+            // Same transaction as the payment row: both commit or both roll back.
+            // The relay publishes this to Kafka later (transactional outbox).
+            outbox.save(new OutboxEvent(saved.getId(), "PaymentCreated", payloadJson(saved)));
+            return new CreateResult(saved, false);
         } catch (DataIntegrityViolationException e) {
             // Concurrent retry won the race; the unique constraint is the arbiter.
             Payment winner = repository.findByIdempotencyKey(idempotencyKey).orElseThrow(() -> e);
             return replayOrConflict(winner, hash, idempotencyKey);
         }
+    }
+    private static String payloadJson(Payment p) {
+        return "{\"eventType\":\"PaymentCreated\",\"paymentId\":\"" + p.getId()
+            + "\",\"customerId\":\"" + p.getCustomerId()
+            + "\",\"subscriptionId\":\"" + p.getSubscriptionId()
+            + "\",\"amount\":" + p.getAmount().toPlainString()
+            + ",\"currency\":\"" + p.getCurrency() + "\"}";
     }
     private CreateResult replayOrConflict(Payment existing, String hash, String key) {
         if (!existing.getPayloadHash().equals(hash)) throw new IdempotencyConflictException(key);

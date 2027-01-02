@@ -2,13 +2,17 @@ spring:
   application:
     name: payflow
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5434/payflow}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payflow}
     username: ${DB_USER:payflow}
     password: ${DB_PASSWORD:payflow}
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
   flyway:
     enabled: true
 server:
